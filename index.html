@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REMEKO — NFT Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050507;--s1:#0b0b10;--s2:#0f0f16;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --pink:#f07ca4;--pink2:#e8548c;
+  --text:#ede9f4;--muted:#5a5668;--muted2:#8a8499;
+  --mono:'DM Mono',monospace;--display:'Bebas Neue',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--mono);background:var(--bg);color:var(--text);
+  overflow-x:hidden;cursor:none;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:9001;pointer-events:none;opacity:.4;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
+}
+.cur{position:fixed;width:8px;height:8px;background:var(--pink);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 16px var(--pink),0 0 40px rgba(240,124,164,0.25);transition:width .2s,height .2s}
+.cur-ring{position:fixed;width:28px;height:28px;border:1px solid rgba(240,124,164,0.35);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .15s}
+.amb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0}
+.amb1{width:700px;height:500px;background:radial-gradient(circle,rgba(240,124,164,0.055) 0%,transparent 70%);top:-100px;left:-150px}
+.amb2{width:500px;height:500px;background:radial-gradient(circle,rgba(120,80,200,0.04) 0%,transparent 70%);bottom:10%;right:-100px}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;height:64px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 48px;
+  background:rgba(5,5,7,0.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:22px;letter-spacing:.25em;color:#fff;text-decoration:none}
+.logo-pip{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:pip 2.4s ease-in-out infinite}
+@keyframes pip{0%,100%{opacity:1}50%{opacity:.2}}
+.nav-links{display:flex;gap:24px;list-style:none}
+.nav-links a{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted2);text-decoration:none;transition:color .25s}
+.nav-links a:hover{color:var(--text);border-bottom:1px solid var(--pink)}
+.nav-badge{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--pink);border:1px solid rgba(240,124,164,.25);padding:7px 16px;background:rgba(240,124,164,.04)}
+
+/* HERO */
+.hero{
+  position:relative;z-index:1;min-height:100vh;
+  display:grid;grid-template-rows:1fr auto;
+  padding:96px 48px 72px;overflow:hidden;
+}
+.hero-content{display:flex;flex-direction:column;justify-content:center;max-width:720px}
+.hero-eyebrow{
+  display:flex;align-items:center;gap:14px;
+  font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--pink);margin-bottom:28px;
+  opacity:0;animation:fadeUp .7s .1s forwards;
+}
+.eyebrow-line{width:28px;height:1px;background:var(--pink)}
+.hero-h1{
+  font-family:var(--display);font-size:clamp(80px,13vw,172px);
+  line-height:.82;letter-spacing:.04em;
+  opacity:0;animation:fadeUp .7s .25s forwards;
+}
+.hero-h1 em{font-style:normal;-webkit-text-stroke:1px rgba(255,255,255,.3);color:transparent}
+.hero-tagline{
+  margin-top:28px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--muted2);
+  opacity:0;animation:fadeUp .7s .4s forwards;
+}
+.hero-tagline span{color:var(--pink)}
+.hero-body{
+  font-size:11px;line-height:1.95;color:var(--muted);max-width:380px;margin-top:20px;
+  opacity:0;animation:fadeUp .7s .55s forwards;
+}
+.hero-chips{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:36px;
+  opacity:0;animation:fadeUp .7s .7s forwards;
+}
+.chip{padding:7px 16px;border:1px solid var(--border2);font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted2);transition:all .3s}
+.chip.hl{border-color:rgba(240,124,164,.3);color:var(--pink);background:rgba(240,124,164,.04)}
+.hero-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:48px;border-top:1px solid var(--border);
+  opacity:0;animation:fadeIn .8s .9s forwards;
+}
+.stat-row{display:flex;gap:48px}
+.stat{display:flex;flex-direction:column;gap:5px}
+.stat-n{font-family:var(--display);font-size:32px;color:var(--pink);letter-spacing:.04em}
+.stat-l{font-size:8px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.scroll-cue{display:flex;align-items:center;gap:12px;font-size:8px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.scroll-track{width:48px;height:1px;background:var(--border2);position:relative;overflow:hidden}
+.scroll-thumb{position:absolute;top:0;left:0;width:50%;height:100%;background:var(--pink);animation:slide 2s ease-in-out infinite}
+@keyframes slide{0%{left:-50%}100%{left:150%}}
+
+/* SEP */
+.sep{height:1px;margin:0 48px;background:linear-gradient(to right,transparent,var(--border2),transparent)}
+
+/* MARQUEE */
+.marquee-wrap{padding:20px 0;overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;z-index:1}
+.marquee-track{display:flex;white-space:nowrap;animation:marquee 22s linear infinite}
+.marquee-item{font-family:var(--display);font-size:13px;letter-spacing:.2em;color:var(--muted);padding:0 32px;display:flex;align-items:center;gap:20px}
+.marquee-item span{color:var(--pink)}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTION */
+.section{padding:80px 48px;position:relative;z-index:1}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:40px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.sec-title{display:flex;flex-direction:column;gap:6px}
+.sec-label{font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--pink)}
+.sec-h2{font-family:var(--display);font-size:38px;letter-spacing:.06em;line-height:1}
+.sec-h2 span{color:var(--pink)}
+.tba-note{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);padding:8px 16px}
+
+/* FILTERS */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:32px}
+.fb{
+  padding:7px 18px;background:transparent;border:1px solid var(--border);
+  color:var(--muted);font-family:var(--mono);font-size:8px;letter-spacing:.22em;text-transform:uppercase;
+  cursor:none;transition:all .25s;
+}
+.fb:hover,.fb.on{border-color:var(--pink);color:var(--pink);background:rgba(240,124,164,.06)}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+
+/* CARD */
+.card{
+  background:var(--s1);border:1px solid var(--border);overflow:hidden;cursor:none;
+  opacity:0;animation:fadeUp .55s forwards;animation-delay:var(--delay);
+  transition:border-color .4s,box-shadow .4s,transform .4s cubic-bezier(.23,1,.32,1);
+}
+.card:hover{
+  border-color:var(--cborder,rgba(240,124,164,.3));
+  transform:translateY(-8px) scale(1.005);
+  box-shadow:0 24px 64px rgba(0,0,0,.6),0 0 60px var(--cglow,rgba(240,124,164,0.08));
+}
+.card-media{position:relative;aspect-ratio:1;overflow:hidden;background:var(--s2)}
+.card-media img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .7s cubic-bezier(.23,1,.32,1),filter .4s;
+  filter:contrast(1.02) saturate(.95);
+}
+.card:hover .card-media img{transform:scale(1.07);filter:contrast(1.05) saturate(1.05)}
+.card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(5,5,7,.97) 0%,rgba(5,5,7,.5) 40%,transparent 100%);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:22px;gap:14px;
+  opacity:0;transition:opacity .35s;
+}
+.card:hover .card-overlay{opacity:1}
+.card-desc{font-size:10px;line-height:1.8;color:rgba(255,255,255,.6)}
+.tba-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 14px;width:fit-content;
+  background:var(--cbg,rgba(240,124,164,.08));border:1px solid var(--cborder,rgba(240,124,164,.25));
+  color:var(--caccent,var(--pink));font-size:8px;letter-spacing:.2em;text-transform:uppercase;
+}
+.card-num{position:absolute;top:12px;right:12px;z-index:4;font-size:8px;letter-spacing:.18em;color:rgba(255,255,255,.25)}
+.rarity-badge{
+  position:absolute;top:12px;left:12px;z-index:4;
+  font-size:7px;letter-spacing:.22em;text-transform:uppercase;padding:4px 10px;
+  background:var(--cbg);color:var(--caccent,var(--pink));border:1px solid var(--cborder);
+}
+.card-body{padding:16px}
+.card-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.card-tag{font-size:7px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.card-jp{font-size:9px;color:var(--muted);letter-spacing:.08em}
+.card-title{font-family:var(--display);font-size:19px;letter-spacing:.05em;line-height:1.1;margin-bottom:14px}
+.card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border)}
+.price-box{display:flex;flex-direction:column;gap:2px}
+.price-label{font-size:7px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.price-val{font-family:var(--display);font-size:16px;letter-spacing:.06em;color:var(--caccent,var(--pink))}
+.like-btn{
+  display:flex;align-items:center;gap:5px;background:transparent;border:none;
+  color:var(--muted);font-family:var(--mono);font-size:10px;cursor:none;transition:color .25s;padding:4px;
+}
+.like-btn:hover,.like-btn.liked{color:var(--pink)}
+.like-btn.liked svg{fill:var(--pink);stroke:var(--pink)}
+.like-btn svg{transition:fill .25s,stroke .25s}
+
+/* INFO */
+.info-section{
+  padding:72px 48px;position:relative;z-index:1;
+  display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border);
+}
+.info-panel{background:var(--s1);padding:48px}
+.info-panel .ip-label{font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--pink);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.ip-label::before{content:'◈'}
+.info-panel h3{font-family:var(--display);font-size:36px;line-height:1;margin-bottom:18px;letter-spacing:.04em}
+.info-panel p{font-size:11px;line-height:2;color:var(--muted);margin-bottom:28px}
+.info-link{
+  display:inline-flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--pink);text-decoration:none;border-bottom:1px solid rgba(240,124,164,.3);padding-bottom:3px;transition:gap .3s;
+}
+.info-link:hover{gap:14px}
+.tba-rows{display:flex;flex-direction:column;gap:2px}
+.tba-row{background:var(--bg);padding:22px 28px;display:flex;align-items:center;justify-content:space-between;transition:background .25s}
+.tba-row:hover{background:var(--s2)}
+.tba-row .tr-key{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.tba-row .tr-val{font-family:var(--display);font-size:22px;letter-spacing:.06em;color:var(--muted2)}
+
+/* FOOTER */
+footer{padding:40px 48px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;margin-top:72px;position:relative;z-index:1}
+.footer-l{display:flex;flex-direction:column;gap:6px}
+.footer-logo{font-family:var(--display);font-size:20px;letter-spacing:.25em;display:flex;align-items:center;gap:8px}
+.footer-copy{font-size:8px;letter-spacing:.15em;color:var(--muted)}
+.footer-socials{display:flex;gap:8px}
+.fsoc{
+  width:36px;height:36px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--muted);text-decoration:none;cursor:none;transition:all .25s;
+}
+.fsoc:hover{border-color:var(--pink);color:var(--pink);background:rgba(240,124,164,.06)}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:9000;
+  background:var(--s2);border:1px solid rgba(240,124,164,.3);
+  padding:14px 22px;display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.1em;
+  transform:translateY(60px);opacity:0;transition:all .4s cubic-bezier(.23,1,.32,1);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+@media(max-width:768px){
+  nav{padding:0 18px}
+  .nav-links{display:none}
+  .hero,.section{padding:80px 18px 60px}
+  .sep{margin:0 18px}
+  footer{padding:32px 18px;flex-direction:column;gap:20px}
+  .info-section{grid-template-columns:1fr;padding:40px 18px}
+  .info-panel{padding:28px}
+}
+@media(max-width:500px){
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .hero-h1{font-size:72px}
+}
+</style>
+</head>
+<body>
+
+<div class="amb amb1"></div>
+<div class="amb amb2"></div>
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curR"></div>
+
+<nav>
+  <a href="https://remeko.io" class="logo"><span class="logo-pip"></span>REMEKO</a>
+  <ul class="nav-links">
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#info">About</a></li>
+    <li><a href="https://remeko.io" target="_blank">remeko.io</a></li>
+    <li><a href="https://twitter.com/remekoAI" target="_blank">𝕏 @remekoAI</a></li>
+  </ul>
+  <div class="nav-badge">Mint — TBA</div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="eyebrow-line"></span>RemekoAI — NFT Collection</div>
+    <h1 class="hero-h1">REMEKO<br><em>AI</em></h1>
+    <div class="hero-tagline">新しい基準。— <span>The New Standard.</span></div>
+    <p class="hero-body">An anime-native NFT collection built for the underground. Every piece is a story. Every character is alive. Everything else is coming.</p>
+    <div class="hero-chips">
+      <div class="chip hl">Collection — Coming Soon</div>
+      <div class="chip">Supply — TBA</div>
+      <div class="chip">Price — TBA</div>
+      <div class="chip">Chain — TBA</div>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <div class="stat-row">
+      <div class="stat"><span class="stat-n">9</span><span class="stat-l">Pieces</span></div>
+      <div class="stat"><span class="stat-n">1/1</span><span class="stat-l">Each Unique</span></div>
+      <div class="stat"><span class="stat-n">∞</span><span class="stat-l">On-Chain</span></div>
+    </div>
+    <div class="scroll-cue"><div class="scroll-track"><div class="scroll-thumb"></div></div>Scroll</div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">REMEKO <span>◈</span> NFT <span>◈</span> THE NEW STANDARD <span>◈</span> 新しい基準 <span>◈</span> @REMEKOAI <span>◈</span> COMING SOON <span>◈</span></div>
+    <div class="marquee-item">REMEKO <span>◈</span> NFT <span>◈</span> THE NEW STANDARD <span>◈</span> 新しい基準 <span>◈</span> @REMEKOAI <span>◈</span> COMING SOON <span>◈</span></div>
+    <div class="marquee-item">REMEKO <span>◈</span> NFT <span>◈</span> THE NEW STANDARD <span>◈</span> 新しい基準 <span>◈</span> @REMEKOAI <span>◈</span> COMING SOON <span>◈</span></div>
+    <div class="marquee-item">REMEKO <span>◈</span> NFT <span>◈</span> THE NEW STANDARD <span>◈</span> 新しい基準 <span>◈</span> @REMEKOAI <span>◈</span> COMING SOON <span>◈</span></div>
+    <div class="marquee-item">REMEKO <span>◈</span> NFT <span>◈</span> THE NEW STANDARD <span>◈</span> 新しい基準 <span>◈</span> @REMEKOAI <span>◈</span> COMING SOON <span>◈</span></div>
+    <div class="marquee-item">REMEKO <span>◈</span> NFT <span>◈</span> THE NEW STANDARD <span>◈</span> 新しい基準 <span>◈</span> @REMEKOAI <span>◈</span> COMING SOON <span>◈</span></div>
+  </div>
+</div>
+
+<section class="section" id="gallery">
+  <div class="sec-head">
+    <div class="sec-title">
+      <span class="sec-label">Genesis Collection</span>
+      <h2 class="sec-h2">THE <span>GALLERY</span></h2>
+    </div>
+    <div class="tba-note">All Details — TBA</div>
+  </div>
+  <div class="filters">
+    <button class="fb on" onclick="fil(this,'all')">All (9)</button>
+    <button class="fb" onclick="fil(this,'legendary')">Legendary (3)</button>
+    <button class="fb" onclick="fil(this,'epic')">Epic (3)</button>
+    <button class="fb" onclick="fil(this,'rare')">Rare (3)</button>
+  </div>
+  <div class="grid" id="grid">
+
+    <article class="card" data-r="legendary" style="--caccent:#d4af37;--cglow:rgba(212,175,55,0.4);--cbg:rgba(212,175,55,0.08);--cborder:rgba(212,175,55,0.25);--delay:0.05s">
+      <div class="card-media">
+        <img src="images/new-standard.jpg" alt="THE NEW STANDARD" loading="lazy">
+        <div class="card-overlay"><p class="card-desc">Seven faces. One movement. This is Remeko — the new standard has arrived.</p><div class="tba-chip">Ξ Price — TBA</div></div>
+        <div class="card-num">#00</div><div class="rarity-badge">legendary</div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-tag">Key Visual</span><span class="card-jp">新しい基準</span></div>
+        <h3 class="card-title">THE NEW STANDARD</h3>
+        <div class="card-foot">
+          <div class="price-box"><div class="price-label">Price</div><div class="price-val">TBA</div></div>
+          <button class="like-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>0</span></button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-r="legendary" style="--caccent:#d4af37;--cglow:rgba(212,175,55,0.4);--cbg:rgba(212,175,55,0.08);--cborder:rgba(212,175,55,0.25);--delay:0.10s">
+      <div class="card-media">
+        <img src="images/ghost.jpg" alt="UNIT-00 // GHOST" loading="lazy">
+        <div class="card-overlay"><p class="card-desc">White hair. Red eyes. She does not speak. She does not need to.</p><div class="tba-chip">Ξ Price — TBA</div></div>
+        <div class="card-num">#01</div><div class="rarity-badge">legendary</div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-tag">Character</span><span class="card-jp">白髪・赤目</span></div>
+        <h3 class="card-title">UNIT-00 // GHOST</h3>
+        <div class="card-foot">
+          <div class="price-box"><div class="price-label">Price</div><div class="price-val">TBA</div></div>
+          <button class="like-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>0</span></button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-r="legendary" style="--caccent:#d4af37;--cglow:rgba(212,175,55,0.4);--cbg:rgba(212,175,55,0.08);--cborder:rgba(212,175,55,0.25);--delay:0.15s">
+      <div class="card-media">
+        <img src="images/void.jpg" alt="UNIT-01 // VOID" loading="lazy">
+        <div class="card-overlay"><p class="card-desc">Blue eyes beneath the hood. She watches. She waits. She decides.</p><div class="tba-chip">Ξ Price — TBA</div></div>
+        <div class="card-num">#02</div><div class="rarity-badge">legendary</div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-tag">Character</span><span class="card-jp">白髪・青目</span></div>
+        <h3 class="card-title">UNIT-01 // VOID</h3>
+        <div class="card-foot">
+          <div class="price-box"><div class="price-label">Price</div><div class="price-val">TBA</div></div>
+          <button class="like-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>0</span></button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-r="epic" style="--caccent:#c875e8;--cglow:rgba(200,100,220,0.4);--cbg:rgba(200,100,220,0.08);--cborder:rgba(200,100,220,0.25);--delay:0.20s">
+      <div class="card-media">
+        <img src="images/the-wall.jpg" alt="THE WALL" loading="lazy">
+        <div class="card-overlay"><p class="card-desc">Spray can in hand. She tags the city. Existence as rebellion.</p><div class="tba-chip">Ξ Price — TBA</div></div>
+        <div class="card-num">#03</div><div class="rarity-badge">epic</div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-tag">Scene Art</span><span class="card-jp">落書き</span></div>
+        <h3 class="card-title">THE WALL</h3>
+        <div class="card-foot">
+          <div class="price-box"><div class="price-label">Price</div><div class="price-val">TBA</div></div>
+          <button class="like-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>0</span></button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-r="epic" style="--caccent:#c875e8;--cglow:rgba(200,100,220,0.4);--cbg:rgba(200,100,220,0.08);--cborder:rgba(200,100,220,0.25);--delay:0.25s">
+      <div class="card-media">
+        <img src="images/comic.jpg" alt="STREET LOG #01" loading="lazy">
+        <div class="card-overlay"><p class="card-desc">Boombox. Camera. Tokyo train. Remeko never stops moving.</p><div class="tba-chip">Ξ Price — TBA</div></div>
+        <div class="card-num">#04</div><div class="rarity-badge">epic</div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-tag">Comic Series</span><span class="card-jp">電車</span></div>
+        <h3 class="card-title">STREET LOG #01</h3>
+        <div class="card-foot">
+          <div class="price-box"><div class="price-label">Price</div><div class="price-val">TBA</div></div>
+          <button class="like-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>0</span></button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-r="epic" style="--caccent:#c875e8;--cglow:rgba(200,100,220,0.4);--cbg:rgba(200,100,220,0.08);--cborder:rgba(200,100,220,0.25);--delay:0.30s">
+      <div class="card-media">
+        <img src="images/verdict.jpg" alt="VERDICT" loading="lazy">
+        <div class="card-overlay"><p class="card-desc">Surrounded by contracts. Red eyes scanning. Every check matters.</p><div class="tba-chip">Ξ Price — TBA</div></div>
+        <div class="card-num">#05</div><div class="rarity-badge">epic</div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-tag">Lore Art</span><span class="card-jp">契約書</span></div>
+        <h3 class="card-title">VERDICT</h3>
+        <div class="card-foot">
+          <div class="price-box"><div class="price-label">Price</div><div class="price-val">TBA</div></div>
+          <button class="like-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>0</span></button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-r="rare" style="--caccent:#5db8ff;--cglow:rgba(80,160,255,0.4);--cbg:rgba(80,160,255,0.06);--cborder:rgba(80,160,255,0.2);--delay:0.35s">
+      <div class="card-media">
+        <img src="images/quiet-type.jpg" alt="QUIET TYPE" loading="lazy">
+        <div class="card-overlay"><p class="card-desc">Dark maroon, golden eyes, off-shoulder. She speaks less. Means more.</p><div class="tba-chip">Ξ Price — TBA</div></div>
+        <div class="card-num">#06</div><div class="rarity-badge">rare</div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-tag">Portrait</span><span class="card-jp">暗髪・金目</span></div>
+        <h3 class="card-title">QUIET TYPE</h3>
+        <div class="card-foot">
+          <div class="price-box"><div class="price-label">Price</div><div class="price-val">TBA</div></div>
+          <button class="like-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>0</span></button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-r="rare" style="--caccent:#5db8ff;--cglow:rgba(80,160,255,0.4);--cbg:rgba(80,160,255,0.06);--cborder:rgba(80,160,255,0.2);--delay:0.40s">
+      <div class="card-media">
+        <img src="images/gallery.jpg" alt="THE GALLERY" loading="lazy">
+        <div class="card-overlay"><p class="card-desc">She stands alone in front of her own collection. Spotlights above.</p><div class="tba-chip">Ξ Price — TBA</div></div>
+        <div class="card-num">#07</div><div class="rarity-badge">rare</div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-tag">Lore Art</span><span class="card-jp">観覧</span></div>
+        <h3 class="card-title">THE GALLERY</h3>
+        <div class="card-foot">
+          <div class="price-box"><div class="price-label">Price</div><div class="price-val">TBA</div></div>
+          <button class="like-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>0</span></button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-r="rare" style="--caccent:#5db8ff;--cglow:rgba(80,160,255,0.4);--cbg:rgba(80,160,255,0.06);--cborder:rgba(80,160,255,0.2);--delay:0.45s">
+      <div class="card-media">
+        <img src="images/online.jpg" alt="22:22 // ONLINE" loading="lazy">
+        <div class="card-overlay"><p class="card-desc">Late night. Laptop open. Phone glowing. Always connected.</p><div class="tba-chip">Ξ Price — TBA</div></div>
+        <div class="card-num">#08</div><div class="rarity-badge">rare</div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-tag">Lore Art</span><span class="card-jp">深夜作業</span></div>
+        <h3 class="card-title">22:22 // ONLINE</h3>
+        <div class="card-foot">
+          <div class="price-box"><div class="price-label">Price</div><div class="price-val">TBA</div></div>
+          <button class="like-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>0</span></button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<section class="info-section" id="info">
+  <div class="info-panel">
+    <div class="ip-label">About The Project</div>
+    <h3>WHO IS<br>REMEKO?</h3>
+    <p>Remeko is more than an NFT. She is a character, a movement, a statement. From Tokyo's underground to the blockchain — each piece tells a fragment of her story. Powered by AI. Owned by you.</p>
+    <a href="https://twitter.com/remekoAI" target="_blank" class="info-link">Follow @remekoAI →</a>
+  </div>
+  <div class="tba-rows">
+    <div class="tba-row"><span class="tr-key">Mint Date</span><span class="tr-val">TBA</span></div>
+    <div class="tba-row"><span class="tr-key">Total Supply</span><span class="tr-val">TBA</span></div>
+    <div class="tba-row"><span class="tr-key">Mint Price</span><span class="tr-val">TBA</span></div>
+    <div class="tba-row"><span class="tr-key">Blockchain</span><span class="tr-val">TBA</span></div>
+    <div class="tba-row"><span class="tr-key">Standard</span><span class="tr-val">TBA</span></div>
+    <div class="tba-row"><span class="tr-key">Royalties</span><span class="tr-val">TBA</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-l">
+    <div class="footer-logo"><span class="logo-pip"></span>REMEKO AI</div>
+    <div class="footer-copy">© 2026 @remekoAI — remeko.io — All rights reserved</div>
+  </div>
+  <div class="footer-socials">
+    <a href="https://twitter.com/remekoAI" target="_blank" class="fsoc">𝕏</a>
+    <a href="https://remeko.io" target="_blank" class="fsoc">↗</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast">♥ &nbsp;Liked!</div>
+
+<script>
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+function animCursor(){
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+  curR.style.left=rx+'px';curR.style.top=ry+'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='16px';cur.style.height='16px';curR.style.width='52px';curR.style.height='52px';curR.style.borderColor='var(--pink)'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='8px';cur.style.height='8px';curR.style.width='28px';curR.style.height='28px';curR.style.borderColor='rgba(240,124,164,0.35)'});
+});
+
+function fil(btn,r){
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  let d=0;
+  document.querySelectorAll('.card').forEach(c=>{
+    const show=r==='all'||c.dataset.r===r;
+    if(show){
+      c.style.display='';
+      c.style.opacity='0';
+      c.style.animationDelay=(d*0.06)+'s';
+      c.style.animationName='none';
+      setTimeout(()=>{c.style.animationName='fadeUp';c.style.animationDuration='.45s';c.style.animationFillMode='forwards';},10);
+      d++;
+    }else{c.style.display='none';}
+  });
+}
+
+document.querySelectorAll('.like-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const cnt=btn.querySelector('span');
+    const liked=btn.classList.toggle('liked');
+    cnt.textContent=liked?+cnt.textContent+1:Math.max(0,+cnt.textContent-1);
+    if(liked){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+  });
+});
+
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.style.animationPlayState='running';io.unobserve(e.target);}});
+},{threshold:0.1});
+document.querySelectorAll('.card').forEach(c=>{c.style.animationPlayState='paused';io.observe(c);});
+</script>
+</body>
+</html>
